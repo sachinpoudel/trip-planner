@@ -9,7 +9,7 @@ public class Route : IBaseEntity
     public Location Destination {get;set;} 
     public double DistanceKm {get;set;}
     public DateTime DurationTime {get;set;}
-    public string Pollyline {get;set;} = string.Empty;
+    public string Pollyline { get; set; } = string.Empty;
 
     public virtual Transportation Transportation {get;set;} = null!;
     public Guid TransportationId {get;set;}
@@ -26,8 +26,7 @@ public class Route : IBaseEntity
         DistanceKm = distanceKm;
         DurationTime = durationTime;
         Pollyline = pollyline;
-     
-        CreatedAt = DateTime.UtcNow;
+      CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
 }

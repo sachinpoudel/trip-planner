@@ -6,5 +6,6 @@ public record TripPlanResult(
     double DistanceKm,
     int EstimatedDurationMinutes,
     string? PolylineEncoded,
+   
     CostEstimateDto Cost
 );

@@ -24,7 +24,7 @@ public class TripQueryHandler(
             ?? throw new InvalidOperationException($"No transportation found for vehicle type '{request.TransportationType}'.");
 
         var costEstimate = costEstimationService.CalculateCost(
-            routeResult.DistanceKm,
+            routeResult.DistanceKm ,
             transportation,
             request.PeopleCount,
             fuelPricePerLitre: 180m); // TODO: move to config/appsettings
@@ -39,6 +39,7 @@ public class TripQueryHandler(
             DistanceKm: routeResult.DistanceKm,
             EstimatedDurationMinutes: estimatedDurationMinutes,
             PolylineEncoded: routeResult.Pollyline,
+
             Cost: new CostEstimateDto(costEstimate.FuelCost, costEstimate.TotalTripCost, costEstimate.CostPerPerson)
         );
     }

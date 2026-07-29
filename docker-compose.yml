@@ -1,21 +1,21 @@
 services: 
-  api: 
-    build: 
-      context: . 
-      dockerfile: Dockerfile
-    ports:
-      - "5000:5000"
-    environment: 
-      ConnectionStrings__PostgresConnectionString: >-
-        Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD} 
-      JwtConfig__Secret: ${JWT_SECRET_KEY}
-      JwtConfig__Issuer: ${JWT_ISSUER}
-      JwtConfig__Audience: ${JWT_AUDIENCE}
+  # api: 
+  #   build: 
+  #     context: . 
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "5000:5000"
+  #   environment: 
+  #     ConnectionStrings__PostgresConnectionString: >-
+  #       Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD} 
+  #     JwtConfig__Secret: ${JWT_SECRET_KEY}
+  #     JwtConfig__Issuer: ${JWT_ISSUER}
+  #     JwtConfig__Audience: ${JWT_AUDIENCE}
 
-    depends_on: 
-      postgres:
-        condition: service_healthy
-    restart: always        
+  #   depends_on: 
+  #     postgres:
+  #       condition: service_healthy
+  #   restart: always        
 
 
   postgres: 

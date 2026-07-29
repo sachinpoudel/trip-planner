@@ -15,4 +15,4 @@ public record TripQuery(
     string? EndName,
     int PeopleCount,
     VehicleType TransportationType  
-):IRequest<TripPlanResult>;
+):IRequest<TripPlanResult>; 
