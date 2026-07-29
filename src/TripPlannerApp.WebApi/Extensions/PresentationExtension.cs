@@ -9,7 +9,7 @@ public static class PresentationExtension
 
 
         builder.Services.Configure<ConnectionStringSettings>(builder.Configuration.GetSection("ConnectionStrings"));
-
+builder.Services.Configure<OpenMeteoSettings>(builder.Configuration.GetSection(OpenMeteoSettings.SectionName));
         builder.Services.AddControllers();
     }
 }

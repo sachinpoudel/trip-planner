@@ -1,3 +1,6 @@
+using TripPlannerApp.Application.Abstractions.Services;
+using TripPlannerApp.Domain.Entites;
+
 namespace TripPlannerApp.Application.Features.Trip.Dto;
 
 public record TripPlanResult(
@@ -6,6 +9,7 @@ public record TripPlanResult(
     double DistanceKm,
     int EstimatedDurationMinutes,
     string? PolylineEncoded,
-   
+ WeatherForecastResult Weather,
+
     CostEstimateDto Cost
 );

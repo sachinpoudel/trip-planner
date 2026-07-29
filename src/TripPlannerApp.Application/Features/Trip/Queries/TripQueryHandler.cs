@@ -10,6 +10,7 @@ namespace TripPlannerApp.Application.Features.Trip.Queries;
 public class TripQueryHandler(
     IRouteService routeService,
     ITransportationRepository transportationRepository,
+     IWeatherService weatherService,
     CostEstimationService costEstimationService) : IRequestHandler<TripQuery, TripPlanResult>
 {
     public async Task<TripPlanResult> Handle(TripQuery request, CancellationToken cancellationToken)
@@ -23,8 +24,13 @@ public class TripQueryHandler(
         var transportation = await transportationRepository.GetTransportationByTypeAsync(request.TransportationType)
             ?? throw new InvalidOperationException($"No transportation found for vehicle type '{request.TransportationType}'.");
 
+        var weatherInfo = await weatherService.GetForecastAsync(end, cancellationToken)
+                    ?? throw new InvalidOperationException("Unable to retrieve weather information for the starting location.");
+
+  
+                    
         var costEstimate = costEstimationService.CalculateCost(
-            routeResult.DistanceKm ,
+            routeResult.DistanceKm,
             transportation,
             request.PeopleCount,
             fuelPricePerLitre: 180m); // TODO: move to config/appsettings
@@ -39,7 +45,7 @@ public class TripQueryHandler(
             DistanceKm: routeResult.DistanceKm,
             EstimatedDurationMinutes: estimatedDurationMinutes,
             PolylineEncoded: routeResult.Pollyline,
-
+            Weather: weatherInfo,
             Cost: new CostEstimateDto(costEstimate.FuelCost, costEstimate.TotalTripCost, costEstimate.CostPerPerson)
         );
     }
