@@ -11,6 +11,7 @@ public class TripQueryHandler(
     IRouteService routeService,
     ITransportationRepository transportationRepository,
      IWeatherService weatherService,
+     IPlacesService placesService,
     CostEstimationService costEstimationService) : IRequestHandler<TripQuery, TripPlanResult>
 {
     public async Task<TripPlanResult> Handle(TripQuery request, CancellationToken cancellationToken)
@@ -27,13 +28,13 @@ public class TripQueryHandler(
         var weatherInfo = await weatherService.GetForecastAsync(end, cancellationToken)
                     ?? throw new InvalidOperationException("Unable to retrieve weather information for the starting location.");
 
-  
+        var nearbyPlaces = await placesService.GetNearbyPlacesAsync(end.Latitude, end.Longitude, request.NearbyPlaceType, cancellationToken);
                     
         var costEstimate = costEstimationService.CalculateCost(
             routeResult.DistanceKm,
             transportation,
             request.PeopleCount,
-            fuelPricePerLitre: 180m); // TODO: move to config/appsettings
+            fuelPricePerLitre: 180m); 
 
         var estimatedDurationMinutes = routeResult.DurationTime > DateTime.UtcNow
             ? (int)Math.Ceiling((routeResult.DurationTime - DateTime.UtcNow).TotalMinutes)
@@ -46,6 +47,7 @@ public class TripQueryHandler(
             EstimatedDurationMinutes: estimatedDurationMinutes,
             PolylineEncoded: routeResult.Pollyline,
             Weather: weatherInfo,
+            NearbyAttractions: nearbyPlaces,
             Cost: new CostEstimateDto(costEstimate.FuelCost, costEstimate.TotalTripCost, costEstimate.CostPerPerson)
         );
     }

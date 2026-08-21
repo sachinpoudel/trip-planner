@@ -11,5 +11,6 @@ public record TripPlanResult(
     string? PolylineEncoded,
  WeatherForecastResult Weather,
 
+IReadOnlyList<NearbyPlaceResult> NearbyAttractions,
     CostEstimateDto Cost
 );

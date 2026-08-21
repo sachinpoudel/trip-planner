@@ -18,10 +18,10 @@ public class TripsController : ControllerBase
     public async Task<ActionResult<TripPlanResult>> PlanTrip(
         [FromQuery] double startLat, [FromQuery] double startLng, [FromQuery] string? startName,
         [FromQuery] double endLat, [FromQuery] double endLng, [FromQuery] string? endName,
-        [FromQuery] VehicleType vehicleType , [FromQuery] int peopleCount,
+        [FromQuery] VehicleType vehicleType ,[FromQuery] string nearbyPlaceType,  [FromQuery] int peopleCount,
         CancellationToken ct)
     {
-        var query = new TripQuery(startLat, startLng, startName, endLat, endLng, endName, peopleCount, vehicleType);
+        var query = new TripQuery(startLat, startLng, startName, endLat, endLng, endName, peopleCount, nearbyPlaceType,  vehicleType);
         var result = await _mediator.Send(query, ct);
         return Ok(result);
     }

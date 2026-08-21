@@ -14,5 +14,6 @@ public record TripQuery(
     double EndLongitude,
     string? EndName,
     int PeopleCount,
+    string NearbyPlaceType,
     VehicleType TransportationType  
 ):IRequest<TripPlanResult>; 
