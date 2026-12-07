@@ -1,5 +1,6 @@
 using MediatR;
 using TripPlannerApp.Application.Features.Trip.Dto;
+using TripPlanner.App.Domain.Entites;
 using TripPlannerApp.Domain.Entites;
 using TripPlannerApp.Domain.Enums;
 
@@ -14,6 +15,6 @@ public record TripQuery(
     double EndLongitude,
     string? EndName,
     int PeopleCount,
-    string NearbyPlaceType,
+    PlaceCategory NearbyPlaceType,
     VehicleType TransportationType  
 ):IRequest<TripPlanResult>; 

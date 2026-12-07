@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TripPlannerApp.Application.Abstractions.Services;
+using TripPlanner.App.Domain.Entites;
 using TripPlannerApp.Domain.Options;
 using TripPlannerApp.Infrastructure.External.GoogleMap;
 
@@ -9,6 +10,7 @@ namespace TripPlannerApp.Infrastructure.Services.GoogleMap;
 
 public class GooglePlacesService : IPlacesService
 {
+    private const string DefaultBaseUrl = "https://places.googleapis.com/v1/";
     private readonly HttpClient _httpClient;
     private readonly ILogger<GooglePlacesService> _logger;
     private readonly GoogleMapSettings _options;
@@ -21,6 +23,11 @@ public class GooglePlacesService : IPlacesService
         _httpClient = httpClient;
         _options = options.Value;
         _logger = logger;
+
+        if (_httpClient.BaseAddress is null)
+        {
+            _httpClient.BaseAddress = CreateBaseUri(_options.BaseUrl);
+        }
     }
 
     public async Task<Application.Abstractions.Services.PlaceDetailsResult?> GetPlaceDetailsAsync(
@@ -29,7 +36,7 @@ public class GooglePlacesService : IPlacesService
         // Places API (New) uses Text Search for this
         var requestBody = new { textQuery = placeQuery };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_options.BaseUrl}places:searchText")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "./places:searchText")
         {
             Content = JsonContent.Create(requestBody)
         };
@@ -63,11 +70,13 @@ public class GooglePlacesService : IPlacesService
     }
 
     public async Task<IReadOnlyList<Application.Abstractions.Services.NearbyPlaceResult>> GetNearbyPlacesAsync(
-        double latitude, double longitude, string placeType, CancellationToken cancellationToken = default)
+        double latitude, double longitude, PlaceCategory placeType, CancellationToken cancellationToken = default)
     {
+        var includedType = MapPlaceCategoryToGoogleType(placeType);
+
         var requestBody = new
         {
-            includedTypes = new[] { placeType },
+            includedTypes = new[] { includedType },
             maxResultCount = 10,
             locationRestriction = new
             {
@@ -79,7 +88,7 @@ public class GooglePlacesService : IPlacesService
             }
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_options.BaseUrl}places:searchNearby")
+        using var request = new HttpRequestMessage(HttpMethod.Post, "./places:searchNearby")
         {
             Content = JsonContent.Create(requestBody)
         };
@@ -98,12 +107,40 @@ public class GooglePlacesService : IPlacesService
             return result.Places.Select(p => new NearbyPlaceResult(
                 p.Id, p.DisplayName.Text, p.FormattedAddress,
                 p.Location.Latitude, p.Location.Longitude,
-                p.Rating, p.PrimaryType ?? placeType)).ToList();
+                p.Rating, p.PrimaryType ?? includedType)).ToList();
         }
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "Failed to fetch nearby places at {Lat},{Lng}", latitude, longitude);
             return Array.Empty<NearbyPlaceResult>();
         }
+    }
+
+    private static Uri CreateBaseUri(string? configuredBaseUrl)
+    {
+        var baseUrl = string.IsNullOrWhiteSpace(configuredBaseUrl)
+            ? DefaultBaseUrl
+            : configuredBaseUrl.Trim();
+
+        if (!baseUrl.EndsWith('/'))
+        {
+            baseUrl += '/';
+        }
+
+        return new Uri(baseUrl, UriKind.Absolute);
+    }
+
+    private static string MapPlaceCategoryToGoogleType(PlaceCategory placeType)
+    {
+        return placeType switch
+        {
+            PlaceCategory.Hotel => "lodging",
+            PlaceCategory.Restaurant => "restaurant",
+            PlaceCategory.Attraction => "tourist_attraction",
+            PlaceCategory.HistoricalSite => "historical_landmark",
+            PlaceCategory.NaturalFeature => "natural_feature",
+            PlaceCategory.ReligiousSite => "place_of_worship",
+            _ => throw new ArgumentOutOfRangeException(nameof(placeType), placeType, "Unsupported place category.")
+        };
     }
 }

@@ -7,7 +7,7 @@ namespace TripPlannerApp.Application.Abstractions.Services;
 public interface IPlacesService
 {
       Task<PlaceDetailsResult?> GetPlaceDetailsAsync(string placeQuery, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<NearbyPlaceResult>> GetNearbyPlacesAsync(double latitude, double longitude, string placeType, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<NearbyPlaceResult>> GetNearbyPlacesAsync(double latitude, double longitude, PlaceCategory placeType, CancellationToken cancellationToken = default);
 }
 public record NearbyPlaceResult(
     string PlaceId,

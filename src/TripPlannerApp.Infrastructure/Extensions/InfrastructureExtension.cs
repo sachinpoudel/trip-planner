@@ -20,19 +20,21 @@ public static class InfrastructureExtension
         services.AddHttpClient<IRouteService, OsrmRoutingService>((sp, client) =>
    {
        var options = sp.GetRequiredService<IOptions<OsrmMapSettings>>().Value;
-       client.BaseAddress = new Uri(options.BaseUrl);
+       client.BaseAddress = CreateBaseUri(options.BaseUrl, "https://router.project-osrm.org/");
+       client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+       client.DefaultRequestHeaders.UserAgent.ParseAdd("TripPlannerApp/1.0");
    });
 
         services.AddHttpClient<IWeatherService, WeatherService>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<OpenMeteoSettings>>().Value;
-            client.BaseAddress = new Uri(options.BaseUrl);
+            client.BaseAddress = CreateBaseUri(options.BaseUrl, "https://api.open-meteo.com/");
         });
 
         services.AddHttpClient<IPlacesService, GooglePlacesService>((sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<GoogleMapSettings>>().Value;
-            client.BaseAddress = new Uri(options.BaseUrl);
+            client.BaseAddress = CreateBaseUri(options.BaseUrl, "https://places.googleapis.com/v1/");
         });
 
 // services.AddHttpClient<IPlacesService, OverpassService>((sp, client) =>
@@ -44,5 +46,19 @@ public static class InfrastructureExtension
          services.AddScoped<ITransportationRepository, TransportationRepository>();
 
         return services;
+    }
+
+    private static Uri CreateBaseUri(string? configuredBaseUrl, string fallbackBaseUrl)
+    {
+        var baseUrl = string.IsNullOrWhiteSpace(configuredBaseUrl)
+            ? fallbackBaseUrl
+            : configuredBaseUrl.Trim();
+
+        if (!baseUrl.EndsWith('/'))
+        {
+            baseUrl += '/';
+        }
+
+        return new Uri(baseUrl, UriKind.Absolute);
     }
 }

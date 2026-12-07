@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using TripPlannerApp.Application.Features.Trip.Dto;
 using TripPlannerApp.Application.Features.Trip.Queries;
+using TripPlanner.App.Domain.Entites;
 using TripPlannerApp.Domain.Enums;
 
 namespace TripPlannerApp.WebApi.Controllers;
@@ -18,7 +19,7 @@ public class TripsController : ControllerBase
     public async Task<ActionResult<TripPlanResult>> PlanTrip(
         [FromQuery] double startLat, [FromQuery] double startLng, [FromQuery] string? startName,
         [FromQuery] double endLat, [FromQuery] double endLng, [FromQuery] string? endName,
-        [FromQuery] VehicleType vehicleType ,[FromQuery] string nearbyPlaceType,  [FromQuery] int peopleCount,
+        [FromQuery] VehicleType vehicleType ,[FromQuery] PlaceCategory nearbyPlaceType,  [FromQuery] int peopleCount,
         CancellationToken ct)
     {
         var query = new TripQuery(startLat, startLng, startName, endLat, endLng, endName, peopleCount, nearbyPlaceType,  vehicleType);
